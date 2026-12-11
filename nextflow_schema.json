@@ -1,0 +1,41 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema",
+    "$id": "https://raw.githubusercontent.com/local/bams2bigwigs/main/nextflow_schema.json",
+    "title": "bams2bigwigs",
+    "description": "Convert BAM files to CPM-normalised bigWig tracks with deepTools bamCoverage",
+    "type": "object",
+    "definitions": {
+        "input_options": {
+            "title": "Inputoptions",
+            "type": "object",
+            "fa_icon": "fas fa-terminal",
+            "description": "Define where the pipeline should find input data and save output data.",
+            "required": ["bam_dir"],
+            "properties": {
+                "bam_dir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Directory containing coordinate-sorted BAM files, each with a .bai index next to it.",
+                    "fa_icon": "fas fa-folder-open"
+                },
+                "bin_size": {
+                    "type": "integer",
+                    "description": "Size of the bins in bp for the output bigWig (bamCoverage --binSize).",
+                    "default": 10,
+                    "minimum": 1,
+                    "fa_icon": "fas fa-ruler-horizontal"
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "Directory where results will be saved.",
+                    "default": "results",
+                    "fa_icon": "fas fa-folder-open"
+                }
+            }
+        }
+    },
+    "allOf": [
+        { "$ref": "#/definitions/input_options" }
+    ]
+}

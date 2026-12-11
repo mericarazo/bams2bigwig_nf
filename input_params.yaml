@@ -1,0 +1,10 @@
+# Use this tamplate to pass your parameters to Nextflow.
+
+# TIP: use $baseDir to refer to the directory where main.nf is located
+# You can also use full paths instead  
+
+# ---- Input Options ----
+bam_dir: data/
+bin_size: 1
+outdir: bigwigs/
+
