@@ -1,6 +1,6 @@
 {
     "$schema": "http://json-schema.org/draft-07/schema",
-    "$id": "https://raw.githubusercontent.com/local/bams2bigwigs/main/nextflow_schema.json",
+    "$id": "https://raw.githubusercontent.com/mericarazo/bams2bigwigs/main/nextflow_schema.json",
     "title": "bams2bigwigs",
     "description": "Convert BAM files to CPM-normalised bigWig tracks with deepTools bamCoverage",
     "type": "object",
