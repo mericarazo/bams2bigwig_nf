@@ -2,7 +2,8 @@
 nextflow.enable.dsl = 2
 
 /*
- * bams2bigwigs: BAM -> CPM-normalised bigWig with deepTools bamCoverage
+ * bams2bigwigs: BAM -> CPM-normalised bigWig (deepTools bamCoverage)
+ *               + FastQC on the BAMs, summarised with MultiQC
  *
  * Usage:
  *   nextflow run main.nf -profile standard --bam_dir data/ --bin_size 10 --outdir results
@@ -10,30 +11,9 @@ nextflow.enable.dsl = 2
  * Each BAM must be coordinate-sorted and have an index (.bai) next to it.
  */
 
-params.bam_dir  = null
-params.bin_size = 10
-params.outdir   = 'results'
-
-process BAM_COVERAGE {
-    tag "$sample"
-    publishDir "${params.outdir}/", mode: 'copy'
-
-    input:
-    tuple val(sample), path(bam), path(bai)
-
-    output:
-    tuple val(sample), path("${sample}.cpm.bw")
-
-    script:
-    """
-    bamCoverage \\
-        -b ${bam} \\
-        -o ${sample}.cpm.bw \\
-        --normalizeUsing CPM \\
-        --binSize ${params.bin_size} \\
-        --numberOfProcessors ${task.cpus}
-    """
-}
+include { BAM_COVERAGE } from './modules/bamCoverage.nf'
+include { FASTQC       } from './modules/fastqc.nf'
+include { MULTIQC      } from './modules/multiqc.nf'
 
 workflow {
     if (!params.bam_dir) {
@@ -54,4 +34,8 @@ workflow {
         .set { bam_ch }
 
     BAM_COVERAGE(bam_ch)
+
+    FASTQC(bam_ch.map { sample, bam, bai -> tuple(sample, bam) })
+
+    MULTIQC(FASTQC.out.zip.collect())
 }

@@ -1,8 +1,12 @@
 # bams2bigwigs
 
-A small Nextflow pipeline that converts BAM files into CPM-normalised bigWig coverage tracks using [deepTools](https://deeptools.readthedocs.io/) `bamCoverage`. It can be run from the command line or imported into EPI2ME.
+A small Nextflow pipeline that, for a folder of BAM files:
 
-For each BAM it runs:
+1. converts each BAM into a CPM-normalised bigWig track with [deepTools](https://deeptools.readthedocs.io/) `bamCoverage`,
+2. runs [FastQC](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/) on each BAM,
+3. summarises all FastQC reports in a single [MultiQC](https://multiqc.info/) report.
+
+It can be run from the command line or imported into EPI2ME. The bamCoverage command is:
 
 ```bash
 bamCoverage -b <sample>.bam -o <sample>.cpm.bw --normalizeUsing CPM --binSize <bin_size>
@@ -12,7 +16,10 @@ bamCoverage -b <sample>.bam -o <sample>.cpm.bw --normalizeUsing CPM --binSize <b
 
 - [Nextflow](https://www.nextflow.io/) >= 23.04.0
 - Docker (default) or Singularity/Apptainer
-- Container image: `getwilds/deeptools:latest`, pulled automatically. To pull it manually: `docker pull getwilds/deeptools:latest`
+- Container images, pulled automatically:
+  - `getwilds/deeptools:latest` (bamCoverage)
+  - `quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0` (FastQC)
+  - `ewels/multiqc:latest` (MultiQC)
 
 ## Input
 
@@ -47,11 +54,16 @@ results/
 └── bigwig/
     ├── sampleA.cpm.bw
     └── sampleB.cpm.bw
+└── multiqc/
+    ├── multiqc_report.html
+    └── multiqc_data/
 ```
+
+FastQC results are not published; they are only used as input for MultiQC.
 
 ## Running in EPI2ME
 
-1. Put `main.nf`, `nextflow.config`, `nextflow_schema.json` (and this README) in one folder.
+1. Put `main.nf`, `nextflow.config`, `nextflow_schema.json`, the `modules/` folder (and this README) in one folder.
 2. In EPI2ME, choose **Import workflow** and select that folder as a local path.
 3. Set the input directory and, if needed, the output directory and bin size, then launch.
 
@@ -59,7 +71,7 @@ results/
 
 ## Configuration
 
-Resources and the container are set per process in `nextflow.config`:
+Containers and resources are set per process in `nextflow.config`:
 
 ```groovy
 process {
@@ -68,13 +80,26 @@ process {
         cpus   = 4
         memory = '8 GB'
     }
+    withName: 'FASTQC' {
+        container = 'quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0'
+        cpus   = 2
+        memory = '4 GB'
+    }
+    withName: 'MULTIQC' {
+        container = 'ewels/multiqc:latest'
+        cpus   = 1
+        memory = '4 GB'
+    }
 }
 ```
 
-Adjust `cpus` and `memory` to your machine. `cpus` is also passed to `bamCoverage --numberOfProcessors`. For reproducible runs, pin a specific image tag instead of `latest`.
+Adjust `cpus` and `memory` to your machine. For reproducible runs, pin a specific image tag instead of `latest`.
 
 ## Files
 
-- `main.nf`: workflow and `BAM_COVERAGE` process
-- `nextflow.config`: manifest, profiles, resources and container
-- `nextflow_schema.json`: parameter schema for EPI2ME and `nf-core`-style launchers
+- `main.nf`: workflow
+- `modules/bamCoverage.nf`: `BAM_COVERAGE` process
+- `modules/fastqc.nf`: `FASTQC` process
+- `modules/multiqc.nf`: `MULTIQC` process
+- `nextflow.config`: manifest, profiles, resources and containers
+- `nextflow_schema.json`: parameter schema for EPI2ME
