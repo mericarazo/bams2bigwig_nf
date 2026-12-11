@@ -21,7 +21,7 @@
                 "bin_size": {
                     "type": "integer",
                     "description": "Size of the bins in bp for the output bigWig (bamCoverage --binSize).",
-                    "default": 10,
+                    "default": 1,
                     "minimum": 1,
                     "fa_icon": "fas fa-ruler-horizontal"
                 },
